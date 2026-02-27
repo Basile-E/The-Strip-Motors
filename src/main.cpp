@@ -12,12 +12,21 @@
 #include <ArduinoOTA.h>
 #include <WiFi.h>
 #include <WebServer.h>
+#include <Adafruit_NeoPixel.h>
+
 
 # define SERVO_PIN 19
 # define SERVER_PORT 80
+# define LED_PIN 26
+# define PIX_NUM 238
+
+
 const char *ssid = "Bbox-3768C5F5";
 const char *password = "me13EKyv=XVv*t6a";
-int status = WL_IDLE_STATUS;
+int redVal = 0;
+int greenVal = 0;
+int blueVal = 0;
+int brightness = 200;
 
 const char* htmlPage = R"rawliteral(
 <!DOCTYPE html>
@@ -40,10 +49,16 @@ const char* htmlPage = R"rawliteral(
 </html>
 )rawliteral";
 
-Servo servo;  // create Servo object to control a servo
+
+/* Objets */
+
+Servo servo;
 
 WebServer server(SERVER_PORT);
 
+Adafruit_NeoPixel strip = Adafruit_NeoPixel(PIX_NUM, LED_PIN, NEO_RGB);
+
+/* Actual fucking code */
 
 void handleRoot()
 {
@@ -65,11 +80,25 @@ void handleStop()
 	servo.write(90);
 }
 
+void setColor()
+{
+	redVal		= 255;
+	greenVal	= 80;
+	blueVal		= 0;
+}
+
+void setColRed()
+{
+	redVal = 255;
+	greenVal = 0;
+	blueVal = 0;
+}
+
 void setup()
 {
 	Serial.begin(9600);
 	while(!Serial)
-		;
+ 		;
 
 	Serial.println("");
 	Serial.println("   _________ __________ _________  _______  _________ __________           ");
@@ -100,10 +129,23 @@ void setup()
 
 	servo.attach(SERVO_PIN);
 	ArduinoOTA.begin();
+
+	strip.begin();
+	strip.setBrightness(brightness);
+	strip.show(); // Initialize all pixels to 'off'
+	Serial.println("System Operational");
 }
 
 void loop()
 {	
-	ArduinoOTA.handle();
-	server.handleClient();
+	int i;
+
+	ArduinoOTA.handle(); // attend des maj OTA
+	server.handleClient(); //attend des signaux du server (control servo)
+	
+	setColor();
+	i = 0;
+	//Serial.printf("current red : %i, current green : %i\n", redVal, greenVal);
+	strip.fill(strip.Color(greenVal, redVal, blueVal), 0, PIX_NUM);
+	strip.show();
 }
