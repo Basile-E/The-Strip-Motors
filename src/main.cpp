@@ -17,7 +17,7 @@
 
 # define SERVO_PIN 19
 # define SERVER_PORT 80
-# define LED_PIN 26
+# define LED_PIN 16
 # define PIX_NUM 238
 
 
@@ -26,7 +26,7 @@ const char *password = "me13EKyv=XVv*t6a";
 int redVal = 0;
 int greenVal = 0;
 int blueVal = 0;
-int brightness = 200;
+int brightness = 255;
 
 const char* htmlPage = R"rawliteral(
 <!DOCTYPE html>
@@ -148,4 +148,5 @@ void loop()
 	//Serial.printf("current red : %i, current green : %i\n", redVal, greenVal);
 	strip.fill(strip.Color(greenVal, redVal, blueVal), 0, PIX_NUM);
 	strip.show();
+	delay(10);
 }
