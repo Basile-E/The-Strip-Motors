@@ -1,0 +1,22 @@
+<html>
+<body>
+  <h1>Controle Servo</h1>
+  <script>
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft')  fetch('/left');
+      if (e.key === 'ArrowRight') fetch('/right');
+    });
+    
+    document.addEventListener('keyup', (e) => {
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+        fetch('/stop');
+      }
+    });
+  </script>
+  <h2> Test Slider</h2>
+  <div class="slidecontainer">
+  <input type="range" min="1" max="100" value="50" class="slider" id="myRange">
+  <h2> Test button</h2>
+  <button type="button">Click me !</button>
+</body>
+</html>

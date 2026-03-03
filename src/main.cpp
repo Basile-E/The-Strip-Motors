@@ -26,7 +26,7 @@ const char *password = "me13EKyv=XVv*t6a";
 int redVal = 0;
 int greenVal = 0;
 int blueVal = 0;
-int brightness = 255;
+int brightness = 1;
 
 const char* htmlPage = R"rawliteral(
 <!DOCTYPE html>
