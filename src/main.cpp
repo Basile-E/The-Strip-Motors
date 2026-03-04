@@ -15,7 +15,7 @@
 #include <Adafruit_NeoPixel.h>
 
 
-# define SERVO_PIN 19
+# define SERVO_PIN 17
 # define SERVER_PORT 80
 # define LED_PIN 16
 # define PIX_NUM 238
@@ -26,7 +26,8 @@ const char *password = "me13EKyv=XVv*t6a";
 int redVal = 0;
 int greenVal = 0;
 int blueVal = 0;
-int brightness = 1;
+int brightness = 128;
+int powerState = 1;
 
 const char* htmlPage = R"rawliteral(
 <!DOCTYPE html>
@@ -45,6 +46,40 @@ const char* htmlPage = R"rawliteral(
       }
     });
   </script>
+  <h2> Test Slider</h2>
+  <div class="slidecontainer">
+    <input type="range" min="1" max="255" value="128" class="slider" id="myRange">
+    <p>Valeur: <span id="sliderValue">128</span></p>
+  </div>
+  <h2> Test button</h2>
+  <button type="button" id="myButton">Click me !</button>
+  <button type="button" id="resetButton"> Reset</button>
+  <script>
+    // Événement pour le slider
+    const slider = document.getElementById('myRange');
+    const sliderValue = document.getElementById('sliderValue');
+    
+    slider.addEventListener('input', (e) => {
+      const value = e.target.value;
+      sliderValue.textContent = value;
+      fetch('/slider?value=' + value);
+    });
+
+    // Événement pour le bouton
+    const button = document.getElementById('myButton');
+    
+    button.addEventListener('click', () => {
+      fetch('/button');
+    });
+
+	const resetBut = document.getElementById('resetButton');
+
+	resetBut.addEventListener('click', () => {
+		fetch('/resetButton');
+	});
+	
+  </script>
+
 </body>
 </html>
 )rawliteral";
@@ -94,11 +129,60 @@ void setColRed()
 	blueVal = 0;
 }
 
+void setBrightness()
+{
+	if (server.hasArg("value"))
+	{
+		brightness = server.arg("value").toInt();
+		if (brightness == 0)
+			powerState = 0;
+		Serial.printf("Slider Value : %i\n", brightness);
+		strip.setBrightness(brightness);
+	}
+	server.send(200, "text/plain", "OK");
+}
+
+void handlePower()
+{
+	if (!powerState)
+	{
+		brightness = 128;
+		powerState = 1;
+	}
+	else
+	{
+		brightness = 0;
+		powerState = 0;
+	}
+	strip.setBrightness(brightness);
+}
+
+void startAnimation()
+{
+	int i = 0;
+	strip.show();
+	setColor();
+	while(i <= PIX_NUM)
+	{
+		strip.setPixelColor(i, strip.Color(greenVal, redVal, blueVal));
+		delay(10);
+		strip.show();
+		i++;
+	}
+}
+void handleReset()
+{
+	ESP.restart();
+}
+
 void setup()
 {
 	Serial.begin(9600);
 	while(!Serial)
  		;
+
+	strip.begin();
+	startAnimation();
 
 	Serial.println("");
 	Serial.println("   _________ __________ _________  _______  _________ __________           ");
@@ -123,6 +207,9 @@ void setup()
 	server.on("/left", handleLeft);
 	server.on("/right", handleRight);
 	server.on("/stop", handleStop);
+	server.on("/slider", setBrightness);
+	server.on("/button", handlePower);
+	server.on("/resetButton", handleReset);
 
 	Serial.println("Starting the server");
 	server.begin();
@@ -130,9 +217,6 @@ void setup()
 	servo.attach(SERVO_PIN);
 	ArduinoOTA.begin();
 
-	strip.begin();
-	strip.setBrightness(brightness);
-	strip.show(); // Initialize all pixels to 'off'
 	Serial.println("System Operational");
 }
 
@@ -145,7 +229,6 @@ void loop()
 	
 	setColor();
 	i = 0;
-	//Serial.printf("current red : %i, current green : %i\n", redVal, greenVal);
 	strip.fill(strip.Color(greenVal, redVal, blueVal), 0, PIX_NUM);
 	strip.show();
 	delay(10);

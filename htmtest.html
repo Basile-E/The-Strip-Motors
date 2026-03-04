@@ -20,7 +20,7 @@
   </div>
   <h2> Test button</h2>
   <button type="button" id="myButton">Click me !</button>
-
+  <button type="button" id="resetButton"> Reset</button>
   <script>
     // Événement pour le slider
     const slider = document.getElementById('myRange');
@@ -38,6 +38,14 @@
     button.addEventListener('click', () => {
       fetch('/button');
     });
+
+	const resetBut = document.getElementById('resetButton');
+
+	resetBut.addEventListener('click', () => {
+		fetch('/resetButton');
+	});
+	
   </script>
+
 </body>
 </html>
