@@ -1,11 +1,14 @@
-/*
- Controlling a servo position using a potentiometer (variable resistor)
- by Michal Rinott <http://people.interaction-ivrea.it/m.rinott>
-
- modified on 8 Nov 2013
- by Scott Fitzgerald
- http://www.arduino.cc/en/Tutorial/Knob
-*/
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   main.cpp                                           :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: user <user@student.42.fr>                  +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2026/03/04 07:18:49 by Basile            #+#    #+#             */
+/*   Updated: 2026/03/04 07:19:33 by user             ###   ########.fr       */
+/*                                                                            */
+/* ************************************************************************** */
 
 #include <Arduino.h>
 #include <Servo.h>
@@ -15,7 +18,7 @@
 #include <Adafruit_NeoPixel.h>
 
 
-# define SERVO_PIN 17
+# define SERVO3_PIN 19
 # define SERVER_PORT 80
 # define LED_PIN 16
 # define PIX_NUM 238
@@ -46,16 +49,15 @@ const char* htmlPage = R"rawliteral(
       }
     });
   </script>
-  <h2> Test Slider</h2>
+  <h2> Brightness</h2>
   <div class="slidecontainer">
     <input type="range" min="1" max="255" value="128" class="slider" id="myRange">
     <p>Valeur: <span id="sliderValue">128</span></p>
   </div>
-  <h2> Test button</h2>
-  <button type="button" id="myButton">Click me !</button>
+  <h2> Power</h2>
+  <button type="button" id="powerButton">Power</button>
   <button type="button" id="resetButton"> Reset</button>
   <script>
-    // Événement pour le slider
     const slider = document.getElementById('myRange');
     const sliderValue = document.getElementById('sliderValue');
     
@@ -65,19 +67,34 @@ const char* htmlPage = R"rawliteral(
       fetch('/slider?value=' + value);
     });
 
-    // Événement pour le bouton
-    const button = document.getElementById('myButton');
-    
-    button.addEventListener('click', () => {
+    const powerBut = document.getElementById('powerButton')
+    powerBut.addEventListener('click', () => {
       fetch('/button');
     });
 
-	const resetBut = document.getElementById('resetButton');
-
-	resetBut.addEventListener('click', () => {
-		fetch('/resetButton');
+	  const resetBut = document.getElementById('resetButton');
+	  resetBut.addEventListener('click', () => {
+		  fetch('/resetButton');    
 	});
-	
+  </script>
+  <h2>Servo</h2>
+  <button type="button" id="otherStop">Other Stop (94)</button>
+  <button type="button" id="ser3down">Servo3 down dir</button>
+  <button type="button" id="ser3up">Servo3 up dir</button>
+  <script>
+    const otherStop = document.getElementById('otherStop');
+    const ser3down  = document.getElementById('ser3down');
+    const ser3up    = document.getElementById('ser3up');
+
+    otherStop.addEventListener('click', () => {
+      fetch('/otherStop');
+    });
+    ser3down.addEventListener('click', () => {
+      fetch('/ser3down');
+    });
+    ser3up.addEventListener('click', () => {
+      fetch('/ser3up');
+    });
   </script>
 
 </body>
@@ -87,7 +104,7 @@ const char* htmlPage = R"rawliteral(
 
 /* Objets */
 
-Servo servo;
+Servo servo3;
 
 WebServer server(SERVER_PORT);
 
@@ -102,17 +119,34 @@ void handleRoot()
 void handleLeft()
 {
 	server.send(200, "text/plain", "ok");
-	servo.write(120);
+	servo3.write(120);
 }
 void handleRight()
 {
 	server.send(200, "text/plain", "ok");
-	servo.write(0);
+	servo3.write(0);
 }
 void handleStop()
 {
 	server.send(200, "text/plain", "ok");
-	servo.write(90);
+	servo3.write(90);
+}
+
+void handleOtherStop()
+{
+	server.send(200, "text/plain", "OK");
+	servo3.write(94);
+}
+
+void handleDown()
+{
+	server.send(200, "text/plain", "OK");
+	servo3.write(45);
+}
+void handleUp()
+{
+	server.send(200, "text/plain", "OK");
+	servo3.write(130);
 }
 
 void setColor()
@@ -157,6 +191,11 @@ void handlePower()
 	strip.setBrightness(brightness);
 }
 
+void handleReset()
+{
+	ESP.restart();
+}
+
 void startAnimation()
 {
 	int i = 0;
@@ -170,15 +209,12 @@ void startAnimation()
 		i++;
 	}
 }
-void handleReset()
-{
-	ESP.restart();
-}
+
 
 void setup()
 {
 	Serial.begin(9600);
-	while(!Serial)
+	while(!Serial)  
  		;
 
 	strip.begin();
@@ -210,11 +246,14 @@ void setup()
 	server.on("/slider", setBrightness);
 	server.on("/button", handlePower);
 	server.on("/resetButton", handleReset);
+	server.on("/ser3down", handleDown);
+	server.on("/ser3up", handleUp);
+	server.on("/otherStop", handleOtherStop);
 
 	Serial.println("Starting the server");
 	server.begin();
 
-	servo.attach(SERVO_PIN);
+	servo3.attach(SERVO3_PIN);
 	ArduinoOTA.begin();
 
 	Serial.println("System Operational");
