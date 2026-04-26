@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   main.cpp                                           :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: user <user@student.42.fr>                  +#+  +:+       +#+        */
+/*   By: basile <basile@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/03/04 07:18:49 by Basile            #+#    #+#             */
-/*   Updated: 2026/03/04 07:19:33 by user             ###   ########.fr       */
+/*   Updated: 2026/03/04 23:06:29 by basile           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -17,7 +17,8 @@
 #include <WebServer.h>
 #include <Adafruit_NeoPixel.h>
 
-
+# define SERVO1_PIN 17
+# define SERVO2_PIN 18
 # define SERVO3_PIN 19
 # define SERVER_PORT 80
 # define LED_PIN 16
@@ -81,10 +82,24 @@ const char* htmlPage = R"rawliteral(
   <button type="button" id="otherStop">Other Stop (94)</button>
   <button type="button" id="ser3down">Servo3 down dir</button>
   <button type="button" id="ser3up">Servo3 up dir</button>
+
+  <button type="button" id="ser2down">Servo2 down dir</button>
+  <button type="button" id="ser2up">Servo2 up dir</button>
+
+  <button type="button" id="ser1down">Servo1 down dir</button>
+  <button type="button" id="ser1up">Servo1 up dir</button>
+
   <script>
     const otherStop = document.getElementById('otherStop');
-    const ser3down  = document.getElementById('ser3down');
-    const ser3up    = document.getElementById('ser3up');
+
+	const ser3down  = document.getElementById('ser3down');
+	const ser3up    = document.getElementById('ser3up');
+	
+    const ser2down  = document.getElementById('ser3down');
+    const ser2up    = document.getElementById('ser3up');
+
+    const ser1down  = document.getElementById('ser3down');
+    const ser1up    = document.getElementById('ser3up');
 
     otherStop.addEventListener('click', () => {
       fetch('/otherStop');
@@ -94,6 +109,18 @@ const char* htmlPage = R"rawliteral(
     });
     ser3up.addEventListener('click', () => {
       fetch('/ser3up');
+	});
+    ser3down.addEventListener('click', () => {
+      fetch('/ser2down');
+    });
+    ser3up.addEventListener('click', () => {
+      fetch('/ser2up');
+	});
+    ser3down.addEventListener('click', () => {
+      fetch('/ser1down');
+    });
+    ser3up.addEventListener('click', () => {
+      fetch('/ser1up');
     });
   </script>
 
@@ -105,6 +132,8 @@ const char* htmlPage = R"rawliteral(
 /* Objets */
 
 Servo servo3;
+Servo servo2;
+Servo servo1;
 
 WebServer server(SERVER_PORT);
 
@@ -136,17 +165,41 @@ void handleOtherStop()
 {
 	server.send(200, "text/plain", "OK");
 	servo3.write(94);
+	servo2.write(94);
+	servo1.write(94);
 }
 
-void handleDown()
+void Servo3handleDown()
 {
 	server.send(200, "text/plain", "OK");
 	servo3.write(45);
 }
-void handleUp()
+void Servo3handleUp()
 {
 	server.send(200, "text/plain", "OK");
 	servo3.write(130);
+}
+
+void Servo2handleDown()
+{
+	server.send(200, "text/plain", "OK");
+	servo2.write(45);
+}
+void Servo2handleUp()
+{
+	server.send(200, "text/plain", "OK");
+	servo2.write(130);
+}
+
+void Servo1handleDown()
+{
+	server.send(200, "text/plain", "OK");
+	servo1.write(45);
+}
+void Servo1handleUp()
+{
+	server.send(200, "text/plain", "OK");
+	servo1.write(130);
 }
 
 void setColor()
@@ -210,7 +263,6 @@ void startAnimation()
 	}
 }
 
-
 void setup()
 {
 	Serial.begin(9600);
@@ -246,8 +298,12 @@ void setup()
 	server.on("/slider", setBrightness);
 	server.on("/button", handlePower);
 	server.on("/resetButton", handleReset);
-	server.on("/ser3down", handleDown);
-	server.on("/ser3up", handleUp);
+	server.on("/ser3down", Servo3handleDown);
+	server.on("/ser3up", Servo3handleUp);
+	server.on("/ser2down", Servo2handleDown);
+	server.on("/ser2up", Servo2handleUp);
+	server.on("/ser1down", Servo1handleDown);
+	server.on("/ser1up", Servo1handleUp);
 	server.on("/otherStop", handleOtherStop);
 
 	Serial.println("Starting the server");

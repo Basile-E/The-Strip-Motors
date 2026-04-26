@@ -45,10 +45,24 @@
   <button type="button" id="otherStop">Other Stop (94)</button>
   <button type="button" id="ser3down">Servo3 down dir</button>
   <button type="button" id="ser3up">Servo3 up dir</button>
+
+  <button type="button" id="ser2down">Servo2 down dir</button>
+  <button type="button" id="ser2up">Servo2 up dir</button>
+
+  <button type="button" id="ser1down">Servo1 down dir</button>
+  <button type="button" id="ser1up">Servo1 up dir</button>
+
   <script>
     const otherStop = document.getElementById('otherStop');
-    const ser3down  = document.getElementById('ser3down');
-    const ser3up    = document.getElementById('ser3up');
+
+	const ser3down  = document.getElementById('ser3down');
+	const ser3up    = document.getElementById('ser3up');
+	
+    const ser2down  = document.getElementById('ser3down');
+    const ser2up    = document.getElementById('ser3up');
+
+    const ser1down  = document.getElementById('ser3down');
+    const ser1up    = document.getElementById('ser3up');
 
     otherStop.addEventListener('click', () => {
       fetch('/otherStop');
@@ -58,6 +72,18 @@
     });
     ser3up.addEventListener('click', () => {
       fetch('/ser3up');
+	});
+    ser3down.addEventListener('click', () => {
+      fetch('/ser2down');
+    });
+    ser3up.addEventListener('click', () => {
+      fetch('/ser2up');
+	});
+    ser3down.addEventListener('click', () => {
+      fetch('/ser1down');
+    });
+    ser3up.addEventListener('click', () => {
+      fetch('/ser1up');
     });
   </script>
 
