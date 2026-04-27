@@ -10,30 +10,30 @@
 /*                                                                            */
 /* ************************************************************************** */
 
-#include <Arduino.h>
-#include <Servo.h>
-#include <ArduinoOTA.h>
-#include <WiFi.h>
-#include <WebServer.h>
 #include <Adafruit_NeoPixel.h>
+#include <Arduino.h>
+#include <ArduinoOTA.h>
+#include <PubSubClient.h>
+#include <Servo.h>
+#include <WebServer.h>
+#include <WiFi.h>
 
-# define SERVO1_PIN 17
-# define SERVO2_PIN 18
-# define SERVO3_PIN 19
-# define SERVER_PORT 80
-# define LED_PIN 16
-# define PIX_NUM 238
+#define SERVO1_PIN 17
+#define SERVO2_PIN 18
+#define SERVO3_PIN 19
+#define SERVER_PORT 80
+#define LED_PIN 16
+#define PIX_NUM 238
 
+const char			*ssid = "Bbox-3768C5F5";
+const char			*password = "me13EKyv=XVv*t6a";
+int					redVal = 0;
+int					greenVal = 0;
+int					blueVal = 0;
+int					brightness = 128;
+int					powerState = 1;
 
-const char *ssid = "Bbox-3768C5F5";
-const char *password = "me13EKyv=XVv*t6a";
-int redVal = 0;
-int greenVal = 0;
-int blueVal = 0;
-int brightness = 128;
-int powerState = 1;
-
-const char* htmlPage = R"rawliteral(
+const char			*htmlPage = R"rawliteral(
 <!DOCTYPE html>
 <html>
 <body>
@@ -73,9 +73,9 @@ const char* htmlPage = R"rawliteral(
       fetch('/button');
     });
 
-	  const resetBut = document.getElementById('resetButton');
-	  resetBut.addEventListener('click', () => {
-		  fetch('/resetButton');    
+		const resetBut = document.getElementById('resetButton');
+		resetBut.addEventListener('click', () => {
+			fetch('/resetButton');    
 	});
   </script>
   <h2>Servo</h2>
@@ -128,40 +128,39 @@ const char* htmlPage = R"rawliteral(
 </html>
 )rawliteral";
 
-
 /* Objets */
 
-Servo servo3;
-Servo servo2;
-Servo servo1;
+Servo				servo3;
+Servo				servo2;
+Servo				servo1;
 
-WebServer server(SERVER_PORT);
+WebServer			server(SERVER_PORT);
 
-Adafruit_NeoPixel strip = Adafruit_NeoPixel(PIX_NUM, LED_PIN, NEO_RGB);
+Adafruit_NeoPixel	strip = Adafruit_NeoPixel(PIX_NUM, LED_PIN, NEO_RGB);
 
 /* Actual fucking code */
 
-void handleRoot()
+void	handleRoot(void)
 {
 	server.send(200, "text/html", htmlPage);
 }
-void handleLeft()
+void	handleLeft(void)
 {
 	server.send(200, "text/plain", "ok");
 	servo3.write(120);
 }
-void handleRight()
+void	handleRight(void)
 {
 	server.send(200, "text/plain", "ok");
 	servo3.write(0);
 }
-void handleStop()
+void	handleStop(void)
 {
 	server.send(200, "text/plain", "ok");
 	servo3.write(90);
 }
 
-void handleOtherStop()
+void	handleOtherStop(void)
 {
 	server.send(200, "text/plain", "OK");
 	servo3.write(94);
@@ -169,54 +168,54 @@ void handleOtherStop()
 	servo1.write(94);
 }
 
-void Servo3handleDown()
+void	Servo3handleDown(void)
 {
 	server.send(200, "text/plain", "OK");
 	servo3.write(45);
 }
-void Servo3handleUp()
+void	Servo3handleUp(void)
 {
 	server.send(200, "text/plain", "OK");
 	servo3.write(130);
 }
 
-void Servo2handleDown()
+void	Servo2handleDown(void)
 {
 	server.send(200, "text/plain", "OK");
 	servo2.write(45);
 }
-void Servo2handleUp()
+void	Servo2handleUp(void)
 {
 	server.send(200, "text/plain", "OK");
 	servo2.write(130);
 }
 
-void Servo1handleDown()
+void	Servo1handleDown(void)
 {
 	server.send(200, "text/plain", "OK");
 	servo1.write(45);
 }
-void Servo1handleUp()
+void	Servo1handleUp(void)
 {
 	server.send(200, "text/plain", "OK");
 	servo1.write(130);
 }
 
-void setColor()
+void	setColor(void)
 {
-	redVal		= 255;
-	greenVal	= 80;
-	blueVal		= 0;
+	redVal = 255;
+	greenVal = 80;
+	blueVal = 0;
 }
 
-void setColRed()
+void	setColRed(void)
 {
 	redVal = 255;
 	greenVal = 0;
 	blueVal = 0;
 }
 
-void setBrightness()
+void	setBrightness(void)
 {
 	if (server.hasArg("value"))
 	{
@@ -229,7 +228,7 @@ void setBrightness()
 	server.send(200, "text/plain", "OK");
 }
 
-void handlePower()
+void	handlePower(void)
 {
 	if (!powerState)
 	{
@@ -244,17 +243,19 @@ void handlePower()
 	strip.setBrightness(brightness);
 }
 
-void handleReset()
+void	handleReset(void)
 {
 	ESP.restart();
 }
 
-void startAnimation()
+void	startAnimation(void)
 {
-	int i = 0;
+	int	i;
+
+	i = 0;
 	strip.show();
 	setColor();
-	while(i <= PIX_NUM)
+	while (i <= PIX_NUM)
 	{
 		strip.setPixelColor(i, strip.Color(greenVal, redVal, blueVal));
 		delay(10);
@@ -263,23 +264,52 @@ void startAnimation()
 	}
 }
 
-void setup()
-{
-	Serial.begin(9600);
-	while(!Serial)  
- 		;
+WiFiClient			espClient;
+PubSubClient		client(espClient);
 
+void	mqttSendString(const char *topic, const String &value)
+{
+	client.publish(topic, value.c_str());
+}
+
+void	mqttDiscovery(const char *unique_id, const char *name,
+		const char *state_topic)
+{
+	String	topic;
+	String	payload;
+
+	topic = "homeassistant/sensor/";
+	topic += unique_id;
+	topic += "/config";
+	payload = "{";
+	payload += "\"name\":\"" + String(name) + "\",";
+	payload += "\"state_topic\":\"" + String(state_topic) + "\",";
+	payload += "\"unique_id\":\"" + String(unique_id) + "\",";
+	payload += "\"device\":{";
+	payload += "\"identifiers\":[\"the_strip_device\"],";
+	payload += "\"name\":\"The Strip\",";
+	payload += "\"model\":\"Strip Mk1\",";
+	payload += "\"manufacturer\":\"BeWare\"";
+	payload += "}}";
+	client.publish(topic.c_str(), payload.c_str(), true); // retain = true
+}
+
+void	setup(void)
+{
+	int	i;
+
+	Serial.begin(9600);
+	while (!Serial)
+		;
 	strip.begin();
 	startAnimation();
-
 	Serial.println("");
 	Serial.println("   _________ __________ _________  _______  _________ __________           ");
-	Serial.println("   |     o   )   /_____//   \\ /   \\/   O   \\|    _o___)   /_____/          ");
+	Serial.println("   |     o   )   /_____//   \\ /   \\/   O   \\|    _o___) /_____/          ");
 	Serial.println("   |_____O___)___\\%%%%%'\\____|____/___/%\\___\\___|\\____\\___\\%%%%%'          ");
 	Serial.println("    `BBBBBBB' `BBBBBBBB' `BBBBBBB'`BB'   `BB'`BB' `BBB'`BBBBBBBB'          ");
 	Serial.println("						The Strip		");
 	Serial.println("");
-	
 	Serial.println("Attenmpting to connect to Wifi");
 	WiFi.begin(ssid, password);
 	while (WiFi.status() != WL_CONNECTED)
@@ -289,7 +319,6 @@ void setup()
 	}
 	Serial.println("Wifi connected");
 	Serial.println(WiFi.localIP());
-	
 	Serial.println("Creating the server routes");
 	server.on("/", handleRoot);
 	server.on("/left", handleLeft);
@@ -305,23 +334,36 @@ void setup()
 	server.on("/ser1down", Servo1handleDown);
 	server.on("/ser1up", Servo1handleUp);
 	server.on("/otherStop", handleOtherStop);
-
 	Serial.println("Starting the server");
 	server.begin();
-
 	servo3.attach(SERVO3_PIN);
 	ArduinoOTA.begin();
-
 	Serial.println("System Operational");
+	client.setServer("192.168.1.111", 1885);
+	i = 0;
+	while (!client.connected())
+	{
+		Serial.print("MQTT state: ");
+		if (client.connect("theStrip"))
+			Serial.println("OK");
+		else
+		{
+			Serial.print("FAILED, state=");
+			Serial.println(client.state());
+			delay(1000);
+		}
+	}
+	mqttDiscovery("test_strip", "Strip", "maison/test");
 }
 
-void loop()
-{	
-	int i;
+void	loop(void)
+{
+	int	i;
 
-	ArduinoOTA.handle(); // attend des maj OTA
+	mqttSendString("maison/test", "icule42");
+	client.loop();
+	ArduinoOTA.handle();   // attend des maj OTA
 	server.handleClient(); //attend des signaux du server (control servo)
-	
 	setColor();
 	i = 0;
 	strip.fill(strip.Color(greenVal, redVal, blueVal), 0, PIX_NUM);
