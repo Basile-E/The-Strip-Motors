@@ -93,13 +93,15 @@
 	<button type="button" id="botAnim">bot Anim button</button>
 	<button type="button" id="turnOn">Turn On</button>
 	<button type="button" id="turnOff">Turn Off</button>
+	<button type="button" id="halfBright">Halft Bright</button>
+
 
   <script>
 		const topAnim = document.getElementById("topAnim");
 		const botAnim = document.getElementById("botAnim");
 		const turnOn = document.getElementById("turnOn");
 		const turnOff = document.getElementById("turnOff");
-
+		const halfBright = document.getElementById("halfBright");
 
 		topAnim.addEventListener('click', () => {
 			fetch('/topAnim');
@@ -112,6 +114,9 @@
 		});
 		turnOff.addEventListener('click', () => {
 			fetch('/turnOff');
+		});
+		halfBright.addEventListener('click', () => {
+			fetch('/halfBright');
 		});
 
   </script>

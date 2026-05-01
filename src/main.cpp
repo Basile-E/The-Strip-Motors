@@ -124,19 +124,21 @@ const char			*htmlPage = R"rawliteral(
     });
   </script>
 
-  	<h2>Tesing zone</h2>
+  <h2>Tesing zone</h2>
 
   	<button type="button" id="topAnim">top Anim button</button>
 	<button type="button" id="botAnim">bot Anim button</button>
 	<button type="button" id="turnOn">Turn On</button>
 	<button type="button" id="turnOff">Turn Off</button>
+	<button type="button" id="halfBright">Halft Bright</button>
 
-  	<script>
+
+  <script>
 		const topAnim = document.getElementById("topAnim");
 		const botAnim = document.getElementById("botAnim");
 		const turnOn = document.getElementById("turnOn");
 		const turnOff = document.getElementById("turnOff");
-
+		const halfBright = document.getElementById("halfBright");
 
 		topAnim.addEventListener('click', () => {
 			fetch('/topAnim');
@@ -150,8 +152,11 @@ const char			*htmlPage = R"rawliteral(
 		turnOff.addEventListener('click', () => {
 			fetch('/turnOff');
 		});
+		halfBright.addEventListener('click', () => {
+			fetch('/halfBright');
+		});
 
-  	</script>
+  </script>
 
 </body>
 </html>
@@ -366,6 +371,16 @@ void turnOff()
 	strip.show();
 }
 
+float ind = 0.1;
+
+void setHalfBright()
+{
+	strip.clear();
+	strip.show();
+	delay(1000);
+	strip.fill(strip.Color(greenVal * ind, redVal * ind, blueVal * ind), 0, PIX_NUM);
+	strip.show();
+}
 
 void	setup(void)
 {
@@ -411,6 +426,7 @@ void	setup(void)
 	server.on("/botAnim", botAnim);
 	server.on("/turnOn", turnOn);
 	server.on("/turnOff", turnOff);
+	server.on("/halfBright", setHalfBright);
 	Serial.println("Starting the server");
 	server.begin();
 	servo3.attach(SERVO3_PIN);
@@ -431,6 +447,21 @@ void	setup(void)
 		}
 	}
 	mqttDiscovery("test_strip", "Strip", "maison/test");
+	strip.setBrightness(32);
+	strip.show();
+	delay(3000);
+
+	strip.setBrightness(64);
+	strip.show();
+	delay(3000);
+
+	strip.setBrightness(128);
+	strip.show();
+	delay(3000);
+
+	strip.setBrightness(255);
+	strip.show();
+	delay(3000);
 }
 
 void	loop(void)
