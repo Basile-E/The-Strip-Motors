@@ -124,6 +124,35 @@ const char			*htmlPage = R"rawliteral(
     });
   </script>
 
+  	<h2>Tesing zone</h2>
+
+  	<button type="button" id="topAnim">top Anim button</button>
+	<button type="button" id="botAnim">bot Anim button</button>
+	<button type="button" id="turnOn">Turn On</button>
+	<button type="button" id="turnOff">Turn Off</button>
+
+  	<script>
+		const topAnim = document.getElementById("topAnim");
+		const botAnim = document.getElementById("botAnim");
+		const turnOn = document.getElementById("turnOn");
+		const turnOff = document.getElementById("turnOff");
+
+
+		topAnim.addEventListener('click', () => {
+			fetch('/topAnim');
+		});
+		botAnim.addEventListener('click', () => {
+			fetch('/botAnim');
+		});
+		turnOn.addEventListener('click', () => {
+			fetch('/turnOn');
+		});
+		turnOff.addEventListener('click', () => {
+			fetch('/turnOff');
+		});
+
+  	</script>
+
 </body>
 </html>
 )rawliteral";
@@ -137,6 +166,9 @@ Servo				servo1;
 WebServer			server(SERVER_PORT);
 
 Adafruit_NeoPixel	strip = Adafruit_NeoPixel(PIX_NUM, LED_PIN, NEO_RGB);
+
+/* Annimations */
+
 
 /* Actual fucking code */
 
@@ -294,6 +326,47 @@ void	mqttDiscovery(const char *unique_id, const char *name,
 	client.publish(topic.c_str(), payload.c_str(), true); // retain = true
 }
 
+void	topLedAnnimation()
+{
+	int i = 0;
+
+	setColor();
+	strip.clear();
+	strip.show();
+	delay(1000);
+	while (i < (PIX_NUM / 2))
+	{
+		strip.setPixelColor(i, greenVal, redVal, blueVal);
+		i++;
+	}
+	strip.show();
+}
+
+void botAnim()
+{
+	strip.clear();
+	strip.show();
+	delay(1000);
+	strip.fill(strip.Color(greenVal, redVal, blueVal), PIX_NUM/2, PIX_NUM);
+	strip.show();
+}
+
+void turnOn()
+{
+	strip.clear();
+	strip.show();
+	delay(1000);
+	strip.fill(strip.Color(greenVal, redVal, blueVal), 0, PIX_NUM);
+	strip.show();
+}
+
+void turnOff()
+{
+	strip.clear();
+	strip.show();
+}
+
+
 void	setup(void)
 {
 	int	i;
@@ -334,6 +407,10 @@ void	setup(void)
 	server.on("/ser1down", Servo1handleDown);
 	server.on("/ser1up", Servo1handleUp);
 	server.on("/otherStop", handleOtherStop);
+	server.on("/topAnim", topLedAnnimation);
+	server.on("/botAnim", botAnim);
+	server.on("/turnOn", turnOn);
+	server.on("/turnOff", turnOff);
 	Serial.println("Starting the server");
 	server.begin();
 	servo3.attach(SERVO3_PIN);
@@ -366,7 +443,7 @@ void	loop(void)
 	server.handleClient(); //attend des signaux du server (control servo)
 	setColor();
 	i = 0;
-	strip.fill(strip.Color(greenVal, redVal, blueVal), 0, PIX_NUM);
-	strip.show();
+	//strip.fill(strip.Color(greenVal, redVal, blueVal), 0, PIX_NUM);
+	//strip.show();
 	delay(10);
 }

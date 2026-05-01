@@ -87,5 +87,34 @@
     });
   </script>
 
+  <h2>Tesing zone</h2>
+
+  	<button type="button" id="topAnim">top Anim button</button>
+	<button type="button" id="botAnim">bot Anim button</button>
+	<button type="button" id="turnOn">Turn On</button>
+	<button type="button" id="turnOff">Turn Off</button>
+
+  <script>
+		const topAnim = document.getElementById("topAnim");
+		const botAnim = document.getElementById("botAnim");
+		const turnOn = document.getElementById("turnOn");
+		const turnOff = document.getElementById("turnOff");
+
+
+		topAnim.addEventListener('click', () => {
+			fetch('/topAnim');
+		});
+		botAnim.addEventListener('click', () => {
+			fetch('/botAnim');
+		});
+		turnOn.addEventListener('click', () => {
+			fetch('/turnOn');
+		});
+		turnOff.addEventListener('click', () => {
+			fetch('/turnOff');
+		});
+
+  </script>
+
 </body>
 </html>
