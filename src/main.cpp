@@ -269,7 +269,7 @@ void	handlePower(void)
 {
 	if (!powerState)
 	{
-		brightness = 128;
+		//brightness = 128;
 		powerState = 1;
 	}
 	else
@@ -278,6 +278,7 @@ void	handlePower(void)
 		powerState = 0;
 	}
 	strip.setBrightness(brightness);
+	strip.show();
 }
 
 void	handleReset(void)
@@ -447,21 +448,21 @@ void	setup(void)
 		}
 	}
 	mqttDiscovery("test_strip", "Strip", "maison/test");
-	strip.setBrightness(32);
-	strip.show();
-	delay(3000);
+	// strip.setBrightness(32);
+	// strip.show();
+	// delay(3000);
 
-	strip.setBrightness(64);
-	strip.show();
-	delay(3000);
+	// strip.setBrightness(64);
+	// strip.show();
+	// delay(3000);
 
-	strip.setBrightness(128);
-	strip.show();
-	delay(3000);
+	// strip.setBrightness(128);
+	// strip.show();
+	// delay(3000);
 
-	strip.setBrightness(255);
-	strip.show();
-	delay(3000);
+	// strip.setBrightness(255);
+	// strip.show();
+	// delay(3000);
 }
 
 void	loop(void)
